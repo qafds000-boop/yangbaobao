@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羊寶寶日記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4f6,#21141b);--card:light-dark(#ffffff,#2e1c25);--ink:light-dark(#4a2a37,#fbe8ef);--mute:light-dark(#8d6a78,#c9a9b6);--line:light-dark(#fbd9e3,#45293a);--pink:#ff7aa2;--pink2:light-dark(#ffe0ea,#4a2236);--peach:light-dark(#ffd8c7,#5a3326);--mint:light-dark(#2f9e78,#7ee3bd);--mintb:light-dark(#dcf6ea,#183a2e);--warn:light-dark(#b06a00,#ffc46b);--warnb:light-dark(#fff0d6,#3d2c12);--no:light-dark(#d0384a,#ff8f9c);--nob:light-dark(#ffe3e6,#47202a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Huninn","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:400}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:0;border-radius:26px;padding:18px;box-shadow:0 6px 22px light-dark(rgba(255,122,162,.13),rgba(0,0,0,.3))}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gate{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#ffe3ec,#ffeede);display:none;place-items:center;padding:20px}
+.gate.on{display:grid}
+.gate .box{background:#fff;border-radius:28px;padding:26px 22px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(255,122,162,.25);text-align:center;color:#4a2a37}
+.gate h2{font-size:28px;color:#c43d6b;margin:6px 0}
+.gate input{width:100%;border:2px solid #fbd9e3;border-radius:16px;padding:12px 14px;font-size:17px;min-height:50px;margin-top:10px;text-align:center;background:#fff;color:#4a2a37}
+.gate .go{width:100%;margin-top:12px}
+.gate p{font-size:14px;color:#8d6a78;margin:8px 0 0}
+.gate .err{color:#d0384a}
+</style>
+<div class="gate" id="gate"><div class="box">
+  <svg viewBox="0 0 160 160" width="90" height="90" aria-hidden="true"><g fill="#fffafb" stroke="#5a1e35" stroke-width="3.5"><circle cx="48" cy="58" r="20"/><circle cx="80" cy="44" r="22"/><circle cx="112" cy="58" r="20"/><circle cx="38" cy="90" r="20"/><circle cx="122" cy="90" r="20"/><circle cx="50" cy="120" r="20"/><circle cx="110" cy="120" r="20"/><circle cx="80" cy="128" r="20"/></g><circle cx="80" cy="88" r="46" fill="#fffafb"/><ellipse cx="80" cy="94" rx="32" ry="34" fill="#ffe9e0" stroke="#5a1e35" stroke-width="3.5"/><circle cx="69" cy="92" r="4.5" fill="#5a1e35"/><circle cx="91" cy="92" r="4.5" fill="#5a1e35"/><path d="M74 106q6 6 12 0" fill="none" stroke="#5a1e35" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="60" cy="104" rx="7" ry="4.5" fill="#ff9ab8"/><ellipse cx="100" cy="104" rx="7" ry="4.5" fill="#ff9ab8"/></svg>
+  <h2 id="gt">羊寶寶日記</h2>
+  <p id="gd">請輸入家庭密碼</p>
+  <form id="gform">
+    <input id="gapi" type="url" placeholder="貼上 Apps Script 網址（https://script.google.com/...）" autocomplete="off" style="display:none">
+    <input id="gpw" type="password" placeholder="家庭密碼" autocomplete="current-password">
+    <button class="go" type="submit" id="gbtn">進入</button>
+  </form>
+  <p id="gmsg"></p>
+</div></div>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,light-dark(#ffe3ec,#3a1d2c) 0%,light-dark(#ffeede,#432430) 70%);padding:20px 0 0;min-height:330px}
+.scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px;align-items:end;padding-bottom:84px}
+.cl{fill:light-dark(#fff,#5a3a48);opacity:.9}
+.bean{margin-bottom:-74px;position:relative;z-index:1}
+.kick{margin:0;font-size:15px;color:var(--pink);letter-spacing:.05em}
+.hero h1{font-size:clamp(36px,9vw,54px);color:light-dark(#5a1e35,#ffe3ec);margin:2px 0 4px}
+#wk{margin:0;font-size:15px;color:var(--ink)}
+.wbar{position:relative;height:12px;border-radius:999px;background:light-dark(#fff,#2e1c25);margin:12px 0 6px;box-shadow:inset 0 1px 3px rgba(90,30,53,.15)}
+.wbar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,#ffb3c8,#ff7aa2)}
+.wbar span{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:3px solid var(--pink);left:0}
+.wends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.bean{width:170px;height:170px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(90,30,53,.12))}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.sync{font-size:12px;color:var(--mute);margin:8px 0 0}
+@media(max-width:520px){.hgrid{grid-template-columns:minmax(0,1fr) 118px}.bean{width:118px;height:118px;margin-bottom:-64px}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:8px 10px 10px;background:linear-gradient(180deg,transparent,var(--bg) 30%)}
+.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--card);border-radius:26px;padding:6px;box-shadow:0 8px 28px rgba(160,60,100,.22)}
+.tabs button{border:0;background:transparent;border-radius:20px;min-height:54px;cursor:pointer;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute)}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-selected=true]{background:var(--pink2);color:var(--pink)}
+body{padding-bottom:100px}
+</style>
+<header class="hero">
+  <svg class="scene" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true">
+    <g class="cl"><ellipse cx="60" cy="40" rx="34" ry="12"/><ellipse cx="80" cy="32" rx="20" ry="14"/><ellipse cx="320" cy="30" rx="30" ry="10"/><ellipse cx="338" cy="24" rx="16" ry="11"/></g>
+    <path d="M0 120Q100 70 210 110T400 95V170H0z" fill="#bfe9d6"/>
+    <path d="M0 140Q120 105 240 135T400 125V170H0z" fill="#9edcc1"/>
+    <g fill="#fff"><circle cx="40" cy="146" r="3"/><circle cx="120" cy="138" r="3"/><circle cx="300" cy="140" r="3"/><circle cx="360" cy="150" r="3"/></g>
+    <g fill="#ffb3c8"><circle cx="40" cy="146" r="1.4"/><circle cx="120" cy="138" r="1.4"/><circle cx="300" cy="140" r="1.4"/><circle cx="360" cy="150" r="1.4"/></g>
+  </svg>
+  <div class="wrap hgrid">
+    <div>
+      <p class="kick">羊寶寶日記</p>
+      <h1 id="wkbig">你好呀</h1>
+      <p id="wk">到「紀錄」填最後一次月經，就能看到懷孕幾週</p>
+      <div class="wbar" aria-hidden="true"><i id="wbi"></i><span id="wbs"></span></div>
+      <div class="wends"><span>0 週</span><span>20 週</span><span>40 週</span></div>
+      <p class="sync" id="sync">連線中…</p>
+    </div>
+    <svg class="bean" viewBox="0 0 160 160" aria-hidden="true">
+      <ellipse cx="80" cy="152" rx="46" ry="6" fill="#000" opacity=".08"/>
+      <g fill="#fffafb" stroke="#5a1e35" stroke-width="3.5">
+        <circle cx="48" cy="58" r="20"/><circle cx="80" cy="44" r="22"/><circle cx="112" cy="58" r="20"/>
+        <circle cx="38" cy="90" r="20"/><circle cx="122" cy="90" r="20"/><circle cx="50" cy="120" r="20"/><circle cx="110" cy="120" r="20"/><circle cx="80" cy="128" r="20"/>
+      </g>
+      <circle cx="80" cy="88" r="46" fill="#fffafb"/>
+      <ellipse cx="40" cy="78" rx="16" ry="9" fill="#ffd8c7" stroke="#5a1e35" stroke-width="3.5" transform="rotate(-25 40 78)"/>
+      <ellipse cx="120" cy="78" rx="16" ry="9" fill="#ffd8c7" stroke="#5a1e35" stroke-width="3.5" transform="rotate(25 120 78)"/>
+      <ellipse cx="80" cy="94" rx="32" ry="34" fill="#ffe9e0" stroke="#5a1e35" stroke-width="3.5"/>
+      <g fill="#fffafb" stroke="#5a1e35" stroke-width="3"><circle cx="68" cy="62" r="9"/><circle cx="80" cy="58" r="10"/><circle cx="92" cy="62" r="9"/></g>
+      <circle cx="69" cy="92" r="4.5" fill="#5a1e35"/><circle cx="91" cy="92" r="4.5" fill="#5a1e35"/>
+      <circle cx="70.5" cy="90.5" r="1.5" fill="#fff"/><circle cx="92.5" cy="90.5" r="1.5" fill="#fff"/>
+      <path d="M74 106q6 6 12 0" fill="none" stroke="#5a1e35" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="60" cy="104" rx="7" ry="4.5" fill="#ff9ab8" opacity=".75"/><ellipse cx="100" cy="104" rx="7" ry="4.5" fill="#ff9ab8" opacity=".75"/>
+    </svg>
+  </div>
+</header>
+
+<nav>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>打卡</button>
+    <button role="tab" data-t="photos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>肚肚照</button>
+    <button role="tab" data-t="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>紀錄</button>
+    <button role="tab" data-t="nut" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-5 0-8-4-8-8 3 0 6 1 8 4 2-3 5-4 8-4 0 4-3 8-8 8z"/><path d="M12 16V6M12 6c-2-2-2-4 0-3 2-1 2 1 0 3"/></svg>營養</button>
+    <button role="tab" data-t="find" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>查詢</button>
+  </div>
+</nav>
+
+<style>
+.pane{padding:4px 0 28px;display:none}.pane.on{display:block}
+.stack{display:flex;flex-direction:column;gap:14px}
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dayhead h2{font-size:26px}
+.dnav{display:flex;gap:6px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 14px;cursor:pointer}
+.prog{height:16px;background:var(--pink2);border-radius:999px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ab8,#ff7aa2);border-radius:999px;transition:width .4s}
+.ck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px}
+.ck label{display:flex;align-items:center;gap:10px;border:2px solid transparent;border-radius:20px;padding:10px 12px;min-height:60px;cursor:pointer;background:var(--bg);transition:transform .15s,background .2s}
+.ico{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--card)}
+.ico svg{width:22px;height:22px}
+.ck label span:not(.ico){flex:1}
+.ck label:active{transform:scale(.97)}
+.ck input{appearance:none;width:28px;height:28px;flex:none;border-radius:50%;border:2.5px solid var(--pink);display:grid;place-items:center;margin:0;cursor:pointer}
+.ck input:checked{background:var(--pink)}
+.ck input:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.ck label:has(input:checked){background:var(--pink2);border-color:var(--pink)}
+.ck small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.cups{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cup{width:44px;height:52px;border:0;background:none;padding:0;cursor:pointer}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.moods button{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:0 14px;cursor:pointer}
+.moods button[aria-pressed=true]{background:var(--peach);border-color:#ff9a7a}
+.fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.fld label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.fld input,.fld textarea{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;font-size:16px;min-height:46px;color:var(--ink)}
+.fld textarea{min-height:90px;resize:vertical}
+.stamp{position:fixed;inset:0;display:none;place-items:center;pointer-events:none;z-index:20}
+.stamp.on{display:grid}
+.stamp div{background:#fff;color:#d0384a;border:5px solid #ff7aa2;border-radius:50%;width:190px;height:190px;display:grid;place-items:center;text-align:center;font-size:26px;transform:rotate(-12deg);animation:pop .9s ease-out;box-shadow:0 10px 30px rgba(255,122,162,.4)}
+@keyframes pop{0%{transform:scale(2.4) rotate(-12deg);opacity:0}60%{transform:scale(.92) rotate(-12deg);opacity:1}100%{transform:scale(1) rotate(-12deg)}}
+h3.sec{font-size:19px}
+.ro .edit{display:none!important}
+.ro #ck label,.ro .cup,.ro .moods button{pointer-events:none}
+.tip{background:var(--pink2);border-color:var(--pink)}
+.tip b{color:var(--pink);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:var(--card);border-radius:999px;padding:3px 12px;font-size:14px}
+.tag.new{background:var(--pink);color:#fff}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+</style>
+<main class="wrap">
+<section class="pane on" id="p-today">
+  <div class="stack">
+    <div class="card tip" id="tip"></div>
+    <div class="card">
+      <div class="dayhead">
+        <h2 id="dtitle">今天</h2>
+        <div class="dnav"><button class="pill" id="prev" aria-label="前一天">‹</button><button class="pill" id="tday">今天</button><button class="pill" id="next" aria-label="後一天">›</button></div>
+      </div>
+      <div class="prog"><i id="bar"></i></div>
+      <p class="hint" id="ptext"></p>
+      <div class="ck" id="ck"></div>
+    </div>
+    <div class="card">
+      <h3 class="sec">喝水 <span id="wn">0</span> 杯</h3>
+      <div class="cups" id="cups"></div>
+      <p class="hint">一杯約 250ml，點杯子就能加減。</p>
+    </div>
+    <div class="card">
+      <h3 class="sec">今天心情</h3>
+      <p class="hint">可以選好幾個，再點一次就取消。</p>
+      <div class="moods" id="moods"></div>
+    </div>
+    <div class="card">
+      <h3 class="sec">今天身體狀況</h3>
+      <p class="hint">可以選好幾個，再點一次就取消。</p>
+      <div class="moods" id="body"></div>
+      <p class="hint" id="bwarn" role="status" style="display:none;color:#d0384a;font-size:15px"></p>
+    </div>
+    <div class="card fld">
+      <label>體重（公斤）<input id="weight" type="number" inputmode="decimal" step="0.1" min="30" max="150" placeholder="例如 52.4"></label>
+      <label>寶寶的話、身體狀況、想記得的事<textarea id="note" placeholder="今天第一次感覺到胎動…"></textarea></label>
+    </div>
+  </div>
+</section>
+
+<style>
+.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end}
+.drop{border:3px dashed var(--pink);border-radius:20px;min-height:120px;display:grid;place-items:center;text-align:center;cursor:pointer;background:var(--pink2);padding:12px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.go{border:0;background:var(--pink);color:#fff;border-radius:999px;min-height:48px;padding:0 20px;cursor:pointer;font-size:17px}
+.go:disabled{opacity:.5;cursor:default}
+.pv{max-height:160px;border-radius:14px;display:none;margin:auto}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;margin-top:14px}
+.ph{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 8px 10px;transform:rotate(var(--r));cursor:pointer}
+.ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:var(--pink2)}
+.ph b{display:block;margin-top:6px;font-size:15px;font-weight:400;color:var(--pink)}
+.ph span{display:block;font-size:14px;overflow-wrap:anywhere}
+dialog{border:0;border-radius:22px;padding:14px;max-width:min(92vw,560px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(60,20,35,.55)}
+dialog img{width:100%;border-radius:14px;display:block}
+.drow{display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.del{border:2px solid var(--no);color:var(--no);background:transparent;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+</style>
+<section class="pane" id="p-photos">
+  <div class="stack">
+    <div class="card edit">
+      <h3 class="sec">今天的肚肚照</h3>
+      <div class="up" style="margin-top:10px">
+        <div class="fld" style="grid-template-columns:1fr 1fr;gap:10px">
+          <label class="drop"><input id="file2" type="file" accept="image/*" capture="environment"><span>拍照</span></label>
+          <label class="drop" id="drop"><input id="file" type="file" accept="image/*"><span id="dropt">從相簿選</span></label>
+          <p class="hint" style="grid-column:1/-1;margin:0">每週拍一張，看肚肚慢慢長大</p>
+        </div>
+        <div class="fld" style="grid-template-columns:1fr">
+          <img class="pv" id="pv" alt="預覽">
+          <label>照片日期<input id="pdate" type="date"></label>
+          <label>一句話<input id="cap" type="text" maxlength="60" placeholder="今天肚子圓了一點"></label>
+          <button class="go" id="send" disabled>存進日記</button>
+        </div>
+      </div>
+      <p class="hint" id="upmsg"></p>
+    </div>
+    <div class="gal" id="gal"></div>
+  </div>
+  <dialog id="dlg">
+    <img id="dimg" alt="">
+    <p id="dcap" style="margin:10px 0 0"></p>
+    <div class="drow"><button class="del edit" id="ddel">刪除這張</button><button class="pill" id="dclose">關閉</button></div>
+  </dialog>
+</section>
+
+<style>
+.bookcta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,light-dark(#fff0f5,#3a1d2c),light-dark(#fff6ec,#3b2620))}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px;text-align:center}
+.st b{display:block;font-size:34px;font-weight:400;color:var(--pink);line-height:1.1}
+.st span{font-size:13px;color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;cursor:pointer;font-size:13px;display:grid;place-items:center;background:var(--pink2);color:var(--ink)}
+.cal button.today{outline:2.5px solid var(--pink)}
+.wl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.wr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:15px}
+.wr div{height:12px;border-radius:6px;background:var(--pink2);overflow:hidden}
+.wr i{display:block;height:100%;background:#ffb08f;border-radius:6px}
+</style>
+<section class="pane" id="p-log">
+  <div class="stack">
+    <div class="card bookcta">
+      <div><h3 class="sec">我的孕期手帳</h3><p class="hint">把每週的打卡、體重、心情、日記和肚肚照，排成一本可愛的手帳。</p></div>
+      <button class="go" id="openbook">打開手帳</button>
+    </div>
+    <div class="stats">
+      <div class="st"><b id="s1">0</b><span>連續打卡天數</span></div>
+      <div class="st"><b id="s2">0</b><span>全部打卡天數</span></div>
+      <div class="st"><b id="s3">0</b><span>肚肚照</span></div>
+    </div>
+    <div class="card">
+      <h3 class="sec">最近 5 週</h3>
+      <div class="cal" id="cal"></div>
+      <p class="hint">顏色越深，那天保健品吃得越完整。點日期可以回去補記。</p>
+    </div>
+    <div class="card">
+      <h3 class="sec">什麼時候開始的</h3>
+      <div class="wl" id="starts"></div>
+      <p class="hint">第一次打勾的日期就是開始日，忘記記的可以到打卡頁按「‹」回去補。</p>
+    </div>
+    <div class="card">
+      <h3 class="sec">體重變化</h3>
+      <div class="wl" id="wl"></div>
+      <p class="hint">醫生建議整個孕期增加不超過 12 公斤；孕中期起每月約 1.3 公斤內、孕晚期約 1.5 公斤內。</p>
+    </div>
+    <div class="card">
+      <h3 class="sec">週數設定</h3>
+      <div class="fld" style="margin-top:8px"><label>最後一次月經第一天<input id="lmp" type="date"></label><label>預產期（填月經會自動算，醫生給的不同可以改）<input id="due" type="date"></label></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:600px){.tri{grid-template-columns:1fr}}
+.tr{border:2px solid var(--line);border-radius:20px;padding:12px;background:var(--card)}
+.tr.now{border-color:var(--pink);background:var(--pink2)}
+.tr h3{font-size:18px;color:var(--pink)}
+.tr p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.nt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.nt td,.nt th{padding:8px 6px;border-bottom:1.5px dashed var(--line);text-align:start;vertical-align:top}
+.nt th{color:var(--mute);font-weight:400;font-size:13px}
+.wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:10px}
+.wh{border-radius:20px;padding:12px;background:var(--peach)}
+.tlr{border-left:4px solid var(--line);padding:4px 0 4px 12px}
+.tlr.now{border-color:var(--pink);background:var(--pink2);border-radius:0 14px 14px 0}
+.tlr b{font-weight:400;color:var(--pink)}
+.tlr ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}
+.wh h3{font-size:17px}
+.wh p{margin:4px 0 0;font-size:14px}
+</style>
+<style>
+.bk-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bk-bar .go{min-height:44px;font-size:15px}
+#bkmsg{font-size:13px;color:var(--mute);width:100%;margin:0}
+</style>
+<section class="pane" id="p-book">
+  <div class="bk-bar">
+    <button class="pill" id="bkback">‹ 回紀錄</button>
+    <button class="go" id="bkdl">下載手帳（含照片）</button>
+    <button class="pill" id="bkprint">列印／存成 PDF</button>
+    <button class="pill" id="bkjson">下載備份資料</button>
+    <label class="pill" style="display:inline-flex;align-items:center;cursor:pointer">匯入舊備份<input id="bkimp" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    <p id="bkmsg">「列印／存成 PDF」會排成 A5 一週一頁，列印時勾選「背景圖形」。下載的手帳是網頁檔，用 LINE 傳給家人也能看。</p>
+  </div>
+  <div id="book"></div>
+</section>
+
+<section class="pane" id="p-nut">
+  <div class="stack">
+    <div class="card">
+      <h3 class="sec">三個孕期的營養重點</h3>
+      <div class="tri" id="tri"></div>
+      <p class="hint">依醫院發的〈孕期營養＆體重〉衛教單整理，粉紅框是你現在的孕期（要先在「紀錄」設定預產期）。</p>
+    </div>
+    <div class="card">
+      <h3 class="sec">孕期時間表</h3>
+      <div class="wl" id="tl"></div>
+      <p class="hint">週數依最後一次月經推算；產檢和檢查時間以醫生安排為準，超音波量出來的週數可能會調整。</p>
+    </div>
+    <div class="card">
+      <h3 class="sec">每天建議量，跟你現在吃的比</h3>
+      <table class="nt stack"><thead><tr><th>營養</th><th>建議</th><th>你現在</th><th>作用</th></tr></thead><tbody id="nt"></tbody></table>
+    </div>
+    <div class="card">
+      <h3 class="sec">每天要吃什麼</h3>
+      <div class="wheel">
+        <div class="wh"><h3>全穀雜糧</h3><p>少加工精緻、多纖維多種類。地瓜、南瓜、馬鈴薯也算澱粉。</p></div>
+        <div class="wh"><h3>豆魚蛋肉</h3><p>豆腐豆漿、海水小型魚、蛋每天 1–2 顆、雞豬牛羊。避免加工肉品。</p></div>
+        <div class="wh"><h3>蔬菜</h3><p>每餐都有蔬菜，多種顏色，減少生食。</p></div>
+        <div class="wh"><h3>水果</h3><p>多顏色、多種類，控制份量。</p></div>
+        <div class="wh"><h3>乳品</h3><p>牛奶、羊奶、起司、無糖優格或優酪乳。</p></div>
+        <div class="wh"><h3>油脂、水、運動</h3><p>單元／多元不飽和油、堅果種子；多喝水、少喝含糖飲料；每天活動至少 30 分鐘。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sbox{display:flex;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 5px 5px 16px;align-items:center}
+.sbox input{flex:1;border:0;outline:0;background:transparent;font-size:17px;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.it{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.it h3{font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.b{flex:none;font-size:14px;border-radius:999px;padding:2px 12px}
+.ok{color:var(--mint);background:var(--mintb)}.warn{color:var(--warn);background:var(--warnb)}.no{color:var(--no);background:var(--nob)}
+.amt{font-size:15px}
+.note{color:var(--mute);font-size:15px;margin:0}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:20px;text-align:center;color:var(--mute)}
+</style>
+<style>
+.ask{background:var(--peach);border-color:#ffb79c;margin-bottom:14px}
+.ask .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ask .drop{min-height:64px;background:var(--card)}
+.ask input[type=text]{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;font-size:16px;min-height:46px;margin-top:10px}
+.ask .go{width:100%;margin-top:10px}
+.res{margin-top:12px}
+.res ul{margin:6px 0 0;padding-left:1.2em}
+.hist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+</style>
+<section class="pane" id="p-find">
+  <div class="card ask edit">
+    <h3 class="sec">想知道某個產品能不能吃／能不能用？</h3>
+    <p class="hint">把成分表或營養標示拍照，傳到和 Claude 的聊天問就好。</p>
+  </div>
+  <form class="sbox" id="sform" role="search"><input id="q" type="search" placeholder="生魚片、咖啡、A醇、膠原蛋白…" aria-label="搜尋" autocomplete="off"><button type="button" class="pill" id="clr">清除</button></form>
+  <div class="chips" id="cats"></div>
+  <div class="chips" id="sts"></div>
+  <p class="hint" id="count"></p>
+  <div class="grid" id="list"></div>
+  <p class="hint" style="margin-top:16px">這是整理好的參考，不是醫療建議。有疑問以婦產科醫師或藥師為準；任何藥物、中藥都先問醫生。保健品份量依包裝與官網標示，整理於 2026/12/22。</p>
+</section>
+</main>
+
+<div class="stamp" id="stamp"><div>咩～<br>今天全部完成<br>好棒！</div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const TODAY=ymd(new Date());
+
+/* ---------- 資料 ---------- */
+const CK=[["folA","亞尼葉酸（早）","早餐後 1 顆"],["dha","藻油 DHA（早）","早餐後 1 顆"],["dha2","藻油 DHA（晚）","晚餐後 1 顆"],["glow","亮裸EX","飯後 1 顆"],["col","膠原蛋白","BHK 2 包或 NIPPI 5g"],["pro","101 益生菌","早上空腹 1 包"],["folB","亞尼葉酸（晚）","晚餐後 1 顆"],["grain","堅果穀粉","1 份，可當早餐"],["sun","擦防曬","出門前"],["move","活動 30 分鐘","散步也算"],["oil","擦妊娠油","肚子、大腿、胸部"]];
+const CORE=["folA","folB","dha","dha2","glow","col","pro"];
+const MOODS=[["😊","開心"],["🥰","幸福期待"],["😌","平靜"],["😟","擔心焦慮"],["😢","低落想哭"],["😤","煩躁易怒"]];
+const BODY=[["👍","狀況不錯"],["😴","疲倦想睡"],["🤢","噁心想吐"],["🍽️","沒胃口"],["🍓","特別想吃"],["😵","頭暈頭痛"],["🎈","脹氣便秘"],["🌸","胸部脹痛"],["🪑","腰痠背痛"],["🌙","睡不好"],["🤕","其他不舒服"],["😣","肚子悶痛"],["⚠️","肚子很痛"],["🩸","出血"]];
+const EMO=Object.fromEntries([...MOODS,...BODY].map(([e,n])=>[n,e]));
+/* 舊版的心情選項，有些其實是身體狀況，讀取時自動歸類 */
+const OLD_BODY={"有點累":"疲倦想睡","想吐":"噁心想吐","不舒服":"其他不舒服","想吃東西":"特別想吃"};
+const feel=d=>{const o=OLD_BODY[d.mood],b=Array.isArray(d.body)?d.body:[];const m=Array.isArray(d.moods)?d.moods:[];return{moods:d.mood&&!o&&!m.includes(d.mood)?[...m,d.mood]:m,body:o&&!b.includes(o)?[...b,o]:b}};
+const FRUIT=[[4,"罌粟籽"],[5,"芝麻"],[6,"扁豆"],[7,"藍莓"],[8,"覆盆莓"],[10,"金桔"],[12,"萊姆"],[14,"檸檬"],[16,"酪梨"],[18,"甜椒"],[20,"香蕉"],[22,"木瓜"],[24,"玉米"],[26,"萵苣"],[28,"茄子"],[30,"高麗菜"],[32,"哈密瓜"],[34,"小南瓜"],[36,"蘿蔓"],[38,"冬瓜"],[40,"小西瓜"]];
+
+/* ---------- 孕期營養 ---------- */
+const TRI=[{n:"第一孕期",w:"0–12 週",g:"這 12 週增加 0–2 公斤",need:["葉酸","B群","DHA","益生菌"],add:[]},
+{n:"第二孕期",w:"13–27 週",g:"每月增加 1.3 公斤內",need:["葉酸","B群","DHA","益生菌","鐵","鈣＋D3"],add:["鐵","鈣＋D3"]},
+{n:"第三孕期",w:"28 週到生產",g:"每月增加 1.5 公斤內",need:["葉酸","B群","DHA","益生菌","鐵","鈣＋D3","卵磷脂"],add:["卵磷脂"]}];
+const NT=[["葉酸","600–800 mcg","800 mcg ✓","寶寶腦部、神經管與細胞發育，減少貧血"],["B群","—","沒有","能量代謝，減少疲勞與孕吐不適"],["DHA","300 mg","400 mg ✓","寶寶腦部、神經與視網膜發育"],["益生菌","—","101 益生菌 ✓","舒緩便秘、脹氣，調整菌叢"],["鐵","15–45 mg","沒有","預防缺鐵性貧血、產前產後低血紅素"],["鈣","800–1200 mg","飲食為主","寶寶骨骼發育、媽媽骨質，減緩抽筋"],["維生素D3","10 mcg（400IU）","沒有","幫助鈣吸收"],["卵磷脂","—","沒有","降低母乳黏稠度、減少乳管阻塞"]];
+const WK=[[4,7,"剛發現懷孕",["跟醫院預約第一次產檢，約 6–8 週可以看到胚胎和心跳","葉酸每天照吃","酒、菸、二手菸都避開；吃藥前先問醫生","孕吐可能快開始了：少量多餐，床邊放蘇打餅乾"]],
+[7,11,"孕吐期",["確認胎心後，醫院會發《孕婦健康手冊》，之後產檢都帶著","孕吐吃不下沒關係，先顧水分；吐到喝不下水要看醫生","第一孕期體重增加 0–2 公斤就好"]],
+[11,15,"第一孕期篩檢",["11–14 週：第一孕期唐氏症篩檢（含頸部透明帶），NIPT 可以跟醫生討論","12–16 週左右開始擦妊娠油","第二孕期前問醫生要不要開始補鐵、鈣＋D3"]],
+[15,20,"穩定期",["若沒做第一孕期篩檢，15–20 週可做母血唐氏篩檢","需要的話 16–18 週做羊膜穿刺（依醫生建議）","第二孕期體重每月增加 1.3 公斤內","開始補鐵、鈣＋D3（依醫生建議）"]],
+[20,24,"高層次超音波",["20–24 週：高層次超音波，詳細看寶寶器官","18–22 週左右會開始感覺胎動"]],
+[24,28,"妊娠糖尿病篩檢",["24–28 週：妊娠糖尿病篩檢（喝糖水驗血）","注意甜食、手搖飲"]],
+[28,33,"第三孕期",["28–36 週：問醫生打百日咳疫苗（Tdap）","每天留意胎動，感覺變少要馬上看醫生","可問醫生要不要開始吃卵磷脂","第三孕期體重每月增加 1.5 公斤內"]],
+[33,37,"準備待產",["35–37 週：乙型鏈球菌（GBS）篩檢","準備待產包、確認生產醫院和路線","產檢變成每 1–2 週一次"]],
+[37,43,"隨時見面",["足月了！規律宮縮、落紅、破水就準備去醫院","破水或胎動明顯變少，不論幾點都直接去醫院"]]];
+const gWeek=()=>{if(!settings.due)return -1;const g=280-Math.round((parse(settings.due)-parse(TODAY))/864e5);return g<0||g>300?-1:g/7};
+const triIdx=()=>{if(!settings.due)return -1;const g=280-Math.round((parse(settings.due)-parse(TODAY))/864e5);if(g<0||g>300)return -1;const w=g/7;return w<13?0:w<28?1:2};
+function renderNut(){
+  const t=triIdx();
+  $("tri").innerHTML=TRI.map((x,i)=>`<div class="tr ${i===t?"now":""}"><h3>${x.n}</h3><p>${x.w}・${x.g}</p><div class="tags">${x.need.map(n=>`<span class="tag ${x.add.includes(n)?"new":""}">${n}</span>`).join("")}</div></div>`).join("");
+  $("nt").innerHTML=NT.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+  const gw=gWeek(),ci=WK.findIndex(r=>gw>=r[0]&&gw<r[1]);
+  $("tl").innerHTML=WK.map((r,i)=>`<div class="tlr ${i===ci?"now":""}"><b>${r[0]}–${r[1]-1} 週・${r[2]}</b>${i===ci?"　← 你在這裡":""}<ul>${r[3].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+  const x=TRI[t];
+  $("tip").innerHTML=x?`<b>懷孕 ${Math.floor(gw)} 週・${x.n}${ci>=0?"・"+WK[ci][2]:""}</b>${ci>=0?`<ul style="margin:6px 0 0;padding-left:1.2em;font-size:15px">${WK[ci][3].map(v=>`<li>${v}</li>`).join("")}</ul>`:""}<p class="hint" style="margin-top:6px">這個孕期要顧：${x.need.join("、")}。體重建議：${x.g}。</p>`:`<b>填最後一次月經，這裡會告訴你這週要注意什麼</b><p class="hint" style="margin-top:4px">到「紀錄」分頁最下面設定。</p>`;
+}
+
+/* ---------- 狀態 ---------- */
+let cur=TODAY,days={},photos=[],settings={},online=false;
+const CONFIG_API="https://script.google.com/macros/s/AKfycbzJBAPAhscKsNHZC1FbCH23z0p5cScULKmqvyicgnnF83-v6VXvsnJPQr1ANZDCN3XX/exec";/* 部署後可把 Apps Script 網址貼在引號裡，家人打開就不用再貼 */
+let API=CONFIG_API,PW="";
+try{API=CONFIG_API||localStorage.getItem("yby-api")||"";PW=localStorage.getItem("yby-pw")||""}catch(e){}
+async function api(action,data={}){const r=await fetch(API,{method:"POST",body:JSON.stringify({action,pw:PW,...data})});const j=await r.json();if(!j.ok&&j.error==="pw"){showGate("密碼不對，請重新輸入");throw new Error("pw")}return j}
+const blank=()=>({checks:{},water:0,mood:"",weight:"",note:""});
+const day=d=>days[d]||blank();
+try{const l=JSON.parse(localStorage.getItem("pg-local")||"null");if(l){days=l.days||{};settings=l.settings||{}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem("pg-local",JSON.stringify({days,settings}))}catch(e){}};
+
+/* ---------- 分頁 ---------- */
+let tab="today";try{tab=localStorage.getItem("pg-tab")||"today"}catch(e){}
+function show(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));try{if(t!=="book")localStorage.setItem("pg-tab",t)}catch(e){}if(t==="log")renderLog()}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)show(b.dataset.t)});
+
+/* ---------- 週數 ---------- */
+function renderWeek(){
+  const due=settings.due;$("due").value=due||"";$("lmp").value=settings.lmp||"";
+  if(!due){$("wk").textContent="到「紀錄」填最後一次月經，就能看到懷孕幾週";$("wkbig").textContent="你好呀";return}
+  const left=Math.round((parse(due)-parse(TODAY))/864e5),g=280-left;
+  if(g<0||g>300){$("wk").textContent="預產期好像不太對，再檢查一下";return}
+  const w=Math.floor(g/7),dd=g%7,f=FRUIT.filter(x=>x[0]<=w).pop();
+  $("wkbig").textContent=`${w} 週 ${dd} 天`;
+  $("wk").textContent=`${left>0?`還有 ${left} 天見面`:"隨時會見面囉"}${f?`・寶寶大約像${f[1]}`:""}`;
+  const pc=Math.min(100,g/280*100);$("wbi").style.width=pc+"%";$("wbs").style.left=pc+"%";
+}
+
+/* ---------- 打卡 ---------- */
+const IC={pill:'<path d="M7 17l10-10a3.5 3.5 0 0 0-5-5L2 12a3.5 3.5 0 0 0 5 5z" transform="translate(2.5 2.5)" fill="#ffd1dd" stroke="#ff7aa2" stroke-width="1.8"/><path d="M9.5 9.5l5 5" stroke="#ff7aa2" stroke-width="1.8"/>',fish:'<path d="M3 12c3-5 10-5 14 0-4 5-11 5-14 0z" fill="#cfeefa" stroke="#56b4dc" stroke-width="1.8"/><path d="M17 12l4-3v6z" fill="#56b4dc"/><circle cx="8" cy="11" r="1" fill="#56b4dc"/>',star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" fill="#ffe1a6" stroke="#f0a020" stroke-width="1.6" stroke-linejoin="round"/>',cup:'<path d="M5 8h12v4a6 6 0 0 1-12 0z" fill="#ffe4d6" stroke="#ff9a7a" stroke-width="1.8"/><path d="M17 9h2a2 2 0 0 1 0 4h-2" fill="none" stroke="#ff9a7a" stroke-width="1.8"/><path d="M9 3c0 2 2 2 2 4" stroke="#ff9a7a" stroke-width="1.6" fill="none"/>',bott:'<rect x="7" y="7" width="10" height="13" rx="3" fill="#d6f3e6" stroke="#2f9e78" stroke-width="1.8"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#2f9e78"/>',bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z" fill="#f6e2c8" stroke="#c08a4a" stroke-width="1.8"/><circle cx="9" cy="9" r="1.3" fill="#c08a4a"/><circle cx="13" cy="8" r="1.3" fill="#c08a4a"/><circle cx="16" cy="9.5" r="1.3" fill="#c08a4a"/>',sun:'<circle cx="12" cy="12" r="4.5" fill="#ffe08a" stroke="#f0a020" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="#f0a020" stroke-width="1.8" stroke-linecap="round"/>',shoe:'<path d="M3 16v-5l5 1 3-4 5 5 5 1v2z" fill="#e3dcfb" stroke="#8b74d8" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 18h18" stroke="#8b74d8" stroke-width="1.8" stroke-linecap="round"/>',drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="#ffe9b8" stroke="#e8a32c" stroke-width="1.8"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>'};
+const ICK={folA:"pill",folB:"pill",dha:"fish",dha2:"fish",glow:"star",col:"cup",pro:"bott",grain:"bowl",sun:"sun",move:"shoe",oil:"drop"};
+$("ck").innerHTML=CK.map(([k,n,s])=>`<label><span class="ico"><svg viewBox="0 0 24 24">${IC[ICK[k]]||IC.pill}</svg></span><span>${n}<small>${s}</small></span><input type="checkbox" data-k="${k}" aria-label="${n}"></label>`).join("");
+const feelBtns=l=>l.map(([e,n])=>`<button type="button" data-m="${n}" aria-pressed="false"><span aria-hidden="true">${e}</span> ${n}</button>`).join("");
+$("moods").innerHTML=feelBtns(MOODS);$("body").innerHTML=feelBtns(BODY);
+const cupSvg=f=>`<svg viewBox="0 0 44 52" width="44" height="52" aria-hidden="true"><path d="M6 6h32l-4 40a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="${f?"#9ad8f5":"none"}" stroke="#7cc4e6" stroke-width="3" stroke-linejoin="round"/>${f?'<circle cx="17" cy="22" r="2.5" fill="#fff"/>':""}</svg>`;
+function renderDay(){
+  const d=day(cur),c=d.checks||{};
+  $("dtitle").textContent=cur===TODAY?"今天":`${parse(cur).getMonth()+1}/${parse(cur).getDate()}`;
+  $("next").disabled=cur>=TODAY;
+  document.querySelectorAll("#ck input").forEach(i=>i.checked=!!c[i.dataset.k]);
+  const done=CK.filter(x=>c[x[0]]).length;
+  $("bar").style.width=done/CK.length*100+"%";
+  $("ptext").textContent=done===CK.length?"全部完成，今天也很棒！":`完成 ${done} / ${CK.length}`;
+  const w=d.water|0;$("wn").textContent=w;
+  $("cups").innerHTML=Array.from({length:10},(_,i)=>`<button type="button" class="cup" data-w="${i+1}" aria-label="喝了 ${i+1} 杯">${cupSvg(i<w)}</button>`).join("");
+  const fl=feel(d);
+  document.querySelectorAll("#moods button").forEach(b=>b.setAttribute("aria-pressed",fl.moods.includes(b.dataset.m)));
+  document.querySelectorAll("#body button").forEach(b=>b.setAttribute("aria-pressed",fl.body.includes(b.dataset.m)));
+  const bl=fl.body.includes("出血"),pain=fl.body.includes("肚子很痛"),dull=fl.body.includes("肚子悶痛");
+  $("bwarn").style.display=bl||pain||dull?"block":"none";
+  $("bwarn").textContent=bl?"有出血請打電話給產檢醫院問一下。如果量多、有血塊，或同時肚子很痛、頭暈，請直接去急診。":pain?"肚子很痛請馬上聯絡產檢醫院。如果同時有出血、頭暈、肩膀痛，或痛在單側，請直接去急診。":dull?"輕微、像經期那樣的悶痛，可以先休息觀察。如果越來越痛、一直沒有好，或痛在單側，請聯絡產檢醫院；同時有出血或頭暈，請直接去急診。":"";
+  if(document.activeElement!==$("weight"))$("weight").value=d.weight||"";
+  if(document.activeElement!==$("note"))$("note").value=d.note||"";
+}
+const timers={};
+function put(date,patch,quick){
+  const d={...day(date),...patch,checks:{...(day(date).checks||{}),...(patch.checks||{})}};
+  days[date]=d;saveLocal();
+  clearTimeout(timers[date]);
+  timers[date]=setTimeout(()=>{delete timers[date];if(!online)return;setSync("儲存中…");api("day",{date,data:{...d,t:Date.now()}}).then(j=>setSync(j.ok?"已存到雲端 ✓":"沒存到雲端，已先存在這台手機")).catch(()=>setSync("沒存到雲端，已先存在這台手機"))},quick?300:900);
+}
+$("ck").addEventListener("change",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  const before=CK.filter(x=>day(cur).checks?.[x[0]]).length;
+  put(cur,{checks:{[k]:e.target.checked}},1);renderDay();
+  const after=CK.filter(x=>day(cur).checks?.[x[0]]).length;
+  if(after===CK.length&&before<CK.length){$("stamp").classList.add("on");setTimeout(()=>$("stamp").classList.remove("on"),1500)}
+});
+$("cups").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;const n=+b.dataset.w,w=day(cur).water|0;put(cur,{water:n===w?n-1:n},1);renderDay()});
+$("moods").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const f=feel(day(cur)),n=b.dataset.m;put(cur,{mood:"",moods:f.moods.includes(n)?f.moods.filter(x=>x!==n):[...f.moods,n],body:f.body},1);renderDay()});
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const f=feel(day(cur)),n=b.dataset.m,ok="狀況不錯";const body=f.body.includes(n)?f.body.filter(x=>x!==n):n===ok?[ok]:[...f.body.filter(x=>x!==ok),n];put(cur,{mood:"",moods:f.moods,body},1);renderDay()});
+$("weight").addEventListener("input",e=>put(cur,{weight:e.target.value}));
+$("note").addEventListener("input",e=>put(cur,{note:e.target.value}));
+$("prev").addEventListener("click",()=>{cur=addD(cur,-1);renderDay()});
+$("next").addEventListener("click",()=>{if(cur<TODAY){cur=addD(cur,1);renderDay()}});
+$("tday").addEventListener("click",()=>{cur=TODAY;renderDay()});
+$("lmp").addEventListener("change",e=>{const v=e.target.value;settings={...settings,lmp:v,...(v?{due:addD(v,280)}:{})};saveLocal();renderWeek();renderNut();saveSettings()});
+$("due").addEventListener("change",e=>{settings={...settings,due:e.target.value};saveLocal();renderWeek();renderNut();saveSettings()});
+
+function saveSettings(){if(online)api("settings",{data:settings}).catch(()=>{})}
+
+/* ---------- 紀錄 ---------- */
+const score=d=>{const c=days[d]?.checks||{};return CORE.filter(k=>c[k]).length/CORE.length};
+function renderLog(){
+  let s=0,d=score(TODAY)===1?TODAY:addD(TODAY,-1);while(score(d)===1){s++;d=addD(d,-1)}
+  $("s1").textContent=s;$("s2").textContent=Object.keys(days).filter(k=>score(k)===1).length;$("s3").textContent=photos.length;
+  const end=parse(TODAY),start=new Date(end);start.setDate(start.getDate()-34-((end.getDay()+6)%7)+6);
+  const cells=[];for(let i=0;i<35;i++){const x=new Date(start);x.setDate(start.getDate()+i);cells.push(ymd(x))}
+  $("cal").innerHTML=["一","二","三","四","五","六","日"].map(x=>`<span style="text-align:center;font-size:13px;color:var(--mute)">${x}</span>`).join("")+cells.map(c=>{const v=score(c),fut=c>TODAY;return `<button type="button" data-d="${c}" class="${c===TODAY?"today":""}" ${fut?"disabled":""} style="${fut?"opacity:.3;":""}background:${v?`color-mix(in srgb,#ff7aa2 ${25+v*75}%,var(--pink2))`:""};color:${v>.6?"#fff":""}" aria-label="${c}">${parse(c).getDate()}</button>`}).join("");
+  const ks=Object.keys(days).sort();
+  $("starts").innerHTML=CK.map(([k,n])=>{const ds=ks.filter(d=>days[d].checks?.[k]);return `<div class="wr" style="grid-template-columns:minmax(0,1fr) auto"><span>${n}</span><span class="hint" style="margin:0">${ds.length?`${parse(ds[0]).getMonth()+1}/${parse(ds[0]).getDate()} 開始・共 ${ds.length} 天`:"還沒開始"}</span></div>`}).join("");
+  const ws=Object.keys(days).filter(k=>days[k].weight).sort().slice(-12).map(k=>[k,parseFloat(days[k].weight)]).filter(x=>!isNaN(x[1]));
+  if(!ws.length){$("wl").innerHTML='<p class="hint">在打卡頁輸入體重，這裡就會出現變化。</p>';return}
+  const mn=Math.min(...ws.map(x=>x[1]))-1,mx=Math.max(...ws.map(x=>x[1]));
+  $("wl").innerHTML=ws.map(([k,v],i)=>`<div class="wr"><span>${parse(k).getMonth()+1}/${parse(k).getDate()}</span><div><i style="width:${(v-mn)/(mx-mn||1)*100}%"></i></div><span>${v.toFixed(1)}</span></div>`).join("")+(()=>{const g=ws.at(-1)[1]-ws[0][1];return `<p class="hint">從 ${ws[0][1].toFixed(1)} 到 ${ws.at(-1)[1].toFixed(1)} 公斤，增加 ${g.toFixed(1)} 公斤</p><div class="wr"><span>整個孕期</span><div><i style="width:${Math.min(100,Math.max(0,g/12*100))}%;background:${g>12?"var(--no)":"var(--pink)"}"></i></div><span>${g.toFixed(1)}/12</span></div>`})();
+}
+$("cal").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||b.disabled)return;cur=b.dataset.d;renderDay();show("today");scrollTo({top:0})});
+
+/* ---------- 照片 ---------- */
+let pending=null;$("pdate").value=TODAY;
+const weekOf=dt=>{if(!settings.due)return"";const g=280-Math.round((parse(settings.due)-parse(dt))/864e5);return g>=0&&g<=300?`${Math.floor(g/7)} 週`:""};
+async function shrink(f,max){try{const bm=await createImageBitmap(f),k=Math.min(1,max/Math.max(bm.width,bm.height)),cv=document.createElement("canvas");cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||f),"image/jpeg",.85))}catch(err){return f}}
+const onPhoto=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  pending=await shrink(f,1600);
+  $("pv").src=URL.createObjectURL(pending);$("pv").style.display="block";$("dropt").textContent="換一張";$("send").disabled=!online;
+  if(!online)$("upmsg").textContent="還沒連上雲端，連上後才能存照片。";
+};
+$("file").addEventListener("change",onPhoto);$("file2").addEventListener("change",onPhoto);
+$("send").addEventListener("click",async()=>{
+  if(!pending||!online)return;$("send").disabled=true;$("upmsg").textContent="上傳中…";
+  try{const url=await toDataURL(pending);const row={date:$("pdate").value||TODAY,cap:$("cap").value.trim(),t:Date.now()};
+    const j=await api("photo",{data:url.split(",")[1],mime:pending.type||"image/jpeg",...row});if(!j.ok)throw new Error(j.error);
+    IMG[j.fileId]=url;photos=[{id:j.id,fileId:j.fileId,...row},...photos];renderPhotos();
+    pending=null;$("pv").style.display="none";$("cap").value="";$("file").value="";$("dropt").textContent="從相簿選";$("file2").value="";$("upmsg").textContent="存好了！";
+  }catch(err){$("upmsg").textContent="上傳失敗，再試一次看看。";$("send").disabled=false}
+});
+function renderPhotos(){
+  photos.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.t-a.t);
+  $("gal").innerHTML=photos.length?photos.map((p,i)=>`<figure class="ph" style="--r:${[-2,1.5,-1,2][i%4]}deg;margin:0" data-p="${esc(p.id)}"><img data-f="${esc(p.fileId)}" alt=""><b>${esc(p.date)} ${esc(weekOf(p.date))}</b><span>${esc(p.cap)}</span></figure>`).join(""):'<div class="empty">還沒有照片。拍第一張肚肚照吧！</div>';
+  $("s3").textContent=photos.length;loadImgs($("gal"));
+}
+const IMG={},LOADING={};
+async function getImg(fid){if(IMG[fid])return IMG[fid];if(!LOADING[fid])LOADING[fid]=api("getPhoto",{fileId:fid}).then(j=>j.ok?(IMG[fid]=`data:${j.mime};base64,${j.data}`):"").catch(()=>"");return LOADING[fid]}
+function loadImgs(root){root.querySelectorAll("img[data-f]").forEach(async im=>{const u=await getImg(im.dataset.f);if(u)im.src=u})}
+let open=null,armed=false;
+$("gal").addEventListener("click",e=>{const f=e.target.closest("[data-p]");if(!f)return;open=photos.find(p=>p.id===f.dataset.p);if(!open)return;$("dimg").removeAttribute("src");getImg(open.fileId).then(u=>{if(u)$("dimg").src=u});$("dcap").textContent=`${open.date} ${weekOf(open.date)}　${open.cap||""}`;armed=false;$("ddel").textContent="刪除這張";$("dlg").showModal()});
+$("dclose").addEventListener("click",()=>$("dlg").close());
+$("ddel").addEventListener("click",async()=>{
+  if(!armed){armed=true;$("ddel").textContent="確定刪除？再按一次";return}
+  const p=open;$("dlg").close();photos=photos.filter(x=>x.id!==p.id);renderPhotos();
+  try{await api("delPhoto",{id:p.id})}catch(err){}
+});
+
+/* ---------- 能不能吃 ---------- */
+const D=[
+["亞尼活力 活性葉酸","我的保健品","ok","每天 2 顆（早、晚餐後各 1）","每顆葉酸 400mcg，2 顆 = 800mcg，在醫生建議 600–800 內。不要再另外加含葉酸的產品，否則會超過上限 1000mcg。","葉酸 folate 亞尼"],
+["亞尼活力 藻油 DHA","我的保健品","ok","每天 2 顆（早、晚餐後各 1）","每顆 DHA 200mg，2 顆 = 400mg，超過衛教單的 300mg、低於每日上限 1000mg。包裝原本標示一日 1 顆，吃 2 顆記得跟醫生說。不要跟鈣片同時吃。","DHA 藻油 魚油 亞尼"],
+["BHK 孕媽咪亮裸EX","我的保健品","ok","每天 1 顆，飯後（最多 2 顆）","紅石榴萃取 150mg、燕窩酸、奇異果。品牌標示全孕期與哺乳期可吃。對奇異果、奶類過敏不能吃。","亮裸 紅石榴 燕窩酸 美白 BHK"],
+["BHK 孕媽咪珍珠膠原粉","我的保健品","ok","每天 2 包（膠原 3g）","每包魚膠原 1500mg、珍珠粉 500mg、維生素C、鋅。品牌標示全孕期可吃。和其他膠原蛋白擇一。含魚、奶。珍珠粉不能當鈣片。","膠原蛋白 珍珠粉 collagen BHK"],
+["NIPPI 膠原蛋白（經典／白金）","我的保健品","ok","每天 1 小匙（約 5g）","100% 純膠原蛋白，無糖無香料，代理商標示孕婦可吃。白金版一包 100g 約 20 天、一盒約 60 天。和 BHK 膠原擇一，先吃完 BHK 再換。","nippi 膠原蛋白 白金版 經典版 collagen"],
+["BHK 全能101益生菌","我的保健品","ok","每天 1 包，早上空腹","每包 101 億菌、15 種菌株。醫生表上有列益生菌。","益生菌 101 BHK probiotic"],
+["BHK 孕媽咪益生菌粉","我的保健品","ok","每天 1 包（101 吃完可換）","每包 250 億菌，專為孕期設計，主打排便順暢和私密處保養。","益生菌 孕媽咪 BHK"],
+["客製堅果養生穀粉","我的保健品","ok","每天 1 份 30g","黑芝麻、黑豆、黑米、核桃、紅棗，無添加。每份 149 大卡，算進一餐。用牛奶沖可順便補鈣。含芝麻、大豆、堅果。","穀粉 堅果 黑芝麻 黑豆 核桃 紅棗"],
+["燕窩","我的保健品","warn","偶爾吃，非必需","效果證據弱、價格高。選有檢驗的品牌、一定煮熟、選無糖或低糖，第一次少量。","燕窩 唾液酸"],
+["孕婦綜合維他命","我的保健品","warn","問醫生要不要改吃","可一次補鈣、D3、鐵、B群。但多半含葉酸，吃了亞尼葉酸要減量。","綜合維他命 孕婦維他命 multivitamin"],
+["鈣 ＋ 維生素D3","我的保健品","warn","醫生建議鈣 800–1200mg、D3 10mcg","目前保健品沒補到。第二孕期起更需要。可喝牛奶、優格，或問醫生補鈣片。鈣片和 DHA 不要同時吃。","鈣 鈣片 D3 維生素D"],
+["B群","我的保健品","warn","問醫生要不要補","衛教單三個孕期都列 B群，幫助能量代謝、減少疲勞與孕吐。你目前沒有吃，可問醫生或改吃孕婦綜合維他命。","B群 維生素B 維他命B"],
+["卵磷脂","我的保健品","warn","第三孕期再問醫生","衛教單列在第三孕期，可降低母乳黏稠度、減少乳管阻塞。","卵磷脂 lecithin 塞奶 哺乳"],
+["鐵劑","我的保健品","warn","醫生建議 15–45mg","目前保健品沒有補到鐵，問醫生要不要補。","鐵 鐵劑 補血 貧血"],
+["生魚片、壽司生食","食物","no","避免","生的海鮮可能有細菌和寄生蟲。熟的壽司、炙燒全熟可以。","生魚片 壽司 sashimi 生食 海鮮"],
+["生蠔、生貝類","食物","no","避免","要完全煮熟再吃。","生蠔 牡蠣 蚵仔 貝類 生的海鮮"],
+["半熟蛋、溏心蛋、生蛋","食物","no","避免","蛋黃要全熟。也要小心生蛋做的醬（自製美乃滋、提拉米蘇）。","蛋 溏心蛋 半熟蛋 生蛋 太陽蛋 美乃滋 提拉米蘇"],
+["全熟的蛋","食物","ok","每天 1–2 顆","醫生表上建議每天 1–2 顆，好的蛋白質來源。","蛋 雞蛋 水煮蛋"],
+["未煮熟的肉、三分熟牛排","食物","no","避免","肉要全熟。牛排點全熟。","牛排 三分熟 五分熟 生肉 半熟 火鍋 涮肉"],
+["大型魚（鮪魚、旗魚、鯊魚、油魚）","食物","no","避免或極少量","大型魚汞含量較高。醫生表列為少吃。","鮪魚 旗魚 鯊魚 油魚 大型魚 汞 tuna"],
+["小型魚（鮭魚、鯖魚、秋刀魚、鱈魚）","食物","ok","每週 2 次","煮熟吃，可補 DHA 和蛋白質。","鮭魚 鯖魚 秋刀魚 鱈魚 小型魚 魚"],
+["加工肉品（火腿、香腸、培根）","食物","warn","少吃，要加熱","醫生表列為少吃。冷的熟食肉片要加熱到冒煙再吃。","火腿 香腸 培根 熱狗 加工肉 熟食"],
+["生菜、沙拉","食物","warn","洗乾淨，減少生食","醫生表列生菜為少吃。外食沙拉不確定清洗狀況就少吃。","生菜 沙拉 salad 芽菜"],
+["醃漬物（泡菜、醬菜）","食物","warn","少吃","鈉高。","醃漬 泡菜 醬菜 鹹菜"],
+["炸物","食物","warn","少吃","醫生表列為少吃。","炸物 炸雞 薯條 鹽酥雞"],
+["蛋糕、甜點、冰淇淋、剉冰","食物","warn","少吃","醫生表列為少吃，注意體重增加。","蛋糕 甜點 派 冰淇淋 剉冰 冰品"],
+["勾芡湯品","食物","warn","少吃","澱粉和鈉偏高。","勾芡 羹 酸辣湯 濃湯"],
+["牛奶、優格、起司","食物","ok","每天 1.5–2 杯","選有殺菌的。補鈣好來源，優格選無糖。未殺菌的軟質起司避免。","牛奶 優格 優酪乳 起司 鈣 乳製品"],
+["豆腐、豆漿","食物","ok","可以","醫生表上的好蛋白質來源。","豆腐 豆漿 豆類 黃豆"],
+["堅果","食物","ok","每天一小把","醫生表上的好油脂來源。","堅果 核桃 杏仁 腰果"],
+["水果","食物","ok","多種顏色，控制份量","醫生表建議。熟木瓜、鳳梨適量都可以，吃了會流產的說法沒有根據。","水果 木瓜 鳳梨 芒果 荔枝"],
+["豬肝、動物肝臟","食物","warn","偶爾少量","維生素A很高，吃太多不好。","肝 豬肝 雞肝 肝臟"],
+["薏仁","食物","warn","適量，有疑慮問醫生","傳統上孕早期建議少吃，研究證據有限。","薏仁"],
+["人蔘、中藥材、補品","食物","warn","先問醫生","中藥和補品成分複雜，先問醫生或中醫。","人蔘 中藥 補品 四物 當歸 雞精 滴雞精"],
+["螃蟹、蝦","食物","ok","煮熟就可以","要全熟。","螃蟹 蝦 海鮮"],
+["酒、含酒料理","飲料","no","禁止","醫生表列為禁止。麻油雞、燒酒雞、薑母鴨等加熱後仍會殘留酒精，選不加酒的版本。","酒 啤酒 紅酒 麻油雞 燒酒雞 薑母鴨 酒釀"],
+["咖啡、茶","飲料","warn","咖啡因每天 200mg 內","約 1 杯中杯美式。茶、可樂、巧克力也有咖啡因，要一起算。","咖啡 茶 奶茶 可樂 咖啡因 拿鐵"],
+["手搖飲","飲料","warn","少喝，選無糖","醫生表列為少喝。","手搖飲 珍奶 奶茶 飲料 含糖飲料"],
+["水","飲料","ok","多喝","醫生表建議多喝水。","水 喝水"],
+["未殺菌生乳","飲料","no","避免","選有殺菌的乳品。","生乳 鮮乳 未殺菌"],
+["A醇、A酸（Retinol）","保養品成分","no","避免","包裝寫法：A醇、A酸、視黃醇、Retinol、Retinyl palmitate、Tretinoin、Adapalene。抗老、淡紋產品常加。","a醇 a酸 retinol 視黃醇 retinyl tretinoin adapalene 抗老"],
+["對苯二酚（Hydroquinone）","保養品成分","no","避免","強效美白成分，孕期不用。","對苯二酚 hydroquinone 美白"],
+["高濃度水楊酸、換膚","保養品成分","no","避免","果酸、水楊酸換膚療程孕期先不做。","水楊酸 salicylic bha 換膚 果酸換膚"],
+["菸鹼醯胺","保養品成分","ok","可以","美白、提亮、控油。","菸鹼醯胺 niacinamide 維他命b3 美白"],
+["維生素C（擦的）","保養品成分","ok","可以","提亮、抗氧化。","維生素c 維他命c vitamin c 美白"],
+["杜鵑花酸","保養品成分","ok","可以","淡斑、痘痘都可用。","杜鵑花酸 azelaic 痘痘 淡斑"],
+["玻尿酸、神經醯胺、積雪草","保養品成分","ok","可以","保濕修護，孕期最安心的成分。","玻尿酸 神經醯胺 積雪草 ceramide hyaluronic 保濕"],
+["物理性防曬（氧化鋅、二氧化鈦）","保養品成分","ok","每天擦","預防孕斑、變白最有效的一步。","防曬 氧化鋅 二氧化鈦 zinc 物理防曬 孕斑"],
+["低濃度杏仁酸、乳酸","保養品成分","ok","可以","溫和代謝角質。","杏仁酸 乳酸 mandelic lactic 去角質"],
+["熊果素、傳明酸（擦的）","保養品成分","warn","先問醫生","美白成分，孕期資料較少。","熊果素 arbutin 傳明酸 tranexamic 美白"],
+["精油類","保養品成分","warn","先問醫生","高濃度精油可能刺激。","精油 芳療 essential oil"],
+["香精","保養品成分","warn","選無香精","孕期皮膚較敏感，容易泛紅發癢。","香精 香料 fragrance"],
+["咖啡因（擦的）","保養品成分","ok","可以","暫時消水腫，用量很少。","咖啡因 caffeine 消水腫"],
+["MuChi 冰美式小臉面膜","保養品成分","warn","一週最多 1 次，先耳後測試","卡瓦胡椒根萃取排第 6、含香精和苯甲醇。去氧膽酸鈉排很後面。還沒買就不用特地買。","冰美式 沐柒 muchi 面膜 小臉 卡瓦胡椒"],
+["妊娠紋霜","保養品成分","ok","孕中期起每天擦","選積雪草、乳油木果油、杏仁油、維生素E，擦肚子、大腿、胸部。","妊娠紋 除紋霜 身體乳"],
+["感冒藥、止痛藥、任何藥物","藥物","warn","一律先問醫生或藥師","不要自己買成藥吃。","藥 感冒藥 止痛藥 普拿疼 退燒 成藥 藥物"]
+];
+const L={ok:"可以",warn:"注意",no:"避免"};
+const cats=["全部","我的保健品","食物","飲料","保養品成分","藥物"],sts=[["all","全部狀態"],["ok","可以"],["warn","注意"],["no","避免"]];
+let cat="全部",st="all";
+try{const s=JSON.parse(localStorage.getItem("pg-f")||"{}");if(cats.includes(s.cat))cat=s.cat;if(sts.some(x=>x[0]===s.st))st=s.st}catch(e){}
+function chips(){$("cats").innerHTML=cats.map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");$("sts").innerHTML=sts.map(([k,v])=>`<button type="button" class="chip" aria-pressed="${k===st}" data-s="${k}">${v}</button>`).join("")}
+function rows(){const ws=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);return D.filter(d=>(cat==="全部"||d[1]===cat)&&(st==="all"||d[2]===st)&&ws.every(w=>d.join(" ").toLowerCase().includes(w)))}
+function renderFind(){const r=rows();$("count").textContent=`共 ${r.length} 項`;$("list").innerHTML=r.length?r.map(d=>`<article class="it"><div class="top"><h3>${esc(d[0])}</h3><span class="b ${d[2]}">${L[d[2]]}</span></div><div class="amt">${esc(d[3])}</div><p class="note">${esc(d[4])}</p></article>`).join(""):'<div class="empty">查不到這一項。先問醫生，或把名稱、成分表傳給 Claude 幫你查。</div>';try{localStorage.setItem("pg-f",JSON.stringify({cat,st}))}catch(e){}}
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;chips();renderFind()}});
+$("sts").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){st=b.dataset.s;chips();renderFind()}});
+$("q").addEventListener("input",renderFind);
+$("sform").addEventListener("submit",e=>e.preventDefault());
+$("clr").addEventListener("click",()=>{$("q").value="";cat="全部";st="all";chips();renderFind()});
+
+/* ---------- 手帳 ---------- */
+const PRINTCSS=`@page{size:A5;margin:10mm}@media print{body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bk{max-width:none;border-radius:0;padding:0}.bk .cover{min-height:165mm;display:flex;flex-direction:column;justify-content:center;border:0}.bk .cover h1{font-size:52px}.bk .wk{break-before:page;box-shadow:none;border:1.5px solid #f6c3d3}.bk .ph{grid-template-columns:repeat(2,1fr)}.bk figure{break-inside:avoid}.bk .end{break-before:page}}`;
+const BOOKCSS=`.bk{font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;color:#4a2a37;background:#fffdf9;background-image:radial-gradient(#f3d9e1 1.2px,transparent 1.2px);background-size:18px 18px;border-radius:24px;padding:22px 16px;line-height:1.6}
+.bk h1,.bk h2,.bk h3{font-weight:400;margin:0;line-height:1.2}
+.bk .cover{text-align:center;padding:26px 10px 30px;border-bottom:2px dashed #f6c3d3;margin-bottom:18px}
+.bk .cover h1{font-size:40px;color:#c43d6b}
+.bk .cover p{margin:6px 0;color:#8d6a78}
+.bk .nums{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.bk .nums div{background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 3px 10px rgba(255,122,162,.15)}
+.bk .nums b{display:block;font-size:26px;font-weight:400;color:#ff7aa2}
+.bk .wk{background:#fff;border-radius:22px;padding:16px;margin:0 0 18px;box-shadow:0 4px 16px rgba(255,122,162,.12);position:relative}
+.bk .wk::before{content:"";position:absolute;top:-8px;left:24px;width:70px;height:18px;background:#ffd1dd;opacity:.85;transform:rotate(-4deg);border-radius:3px}
+.bk .wk h2{font-size:24px;color:#c43d6b}
+.bk .wk .sub{color:#8d6a78;font-size:14px;margin:2px 0 10px}
+.bk .row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.bk .tg{background:#fff0f5;border-radius:999px;padding:3px 12px;font-size:14px}
+.bk .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:12px 0}
+.bk figure{margin:0;background:#fff;padding:8px 8px 10px;box-shadow:0 3px 10px rgba(0,0,0,.1);border-radius:6px}
+.bk figure:nth-child(odd){transform:rotate(-2deg)}.bk figure:nth-child(even){transform:rotate(1.5deg)}
+.bk figure img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:3px}
+.bk figcaption{font-size:13px;margin-top:4px}
+.bk .note{border-left:3px solid #ffb3c8;padding:2px 0 2px 10px;margin:8px 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bk .note b{font-weight:400;color:#ff7aa2;margin-right:6px}
+.bk .empty{text-align:center;color:#8d6a78;padding:30px}`;
+const gwOf=d=>settings.due?Math.floor((280-Math.round((parse(settings.due)-parse(d))/864e5))/7):null;
+function bookHTML(src,chrono){
+  const dates=Object.keys(days).filter(d=>{const x=days[d];return Object.values(x.checks||{}).some(Boolean)||x.water||x.mood||x.moods?.length||x.body?.length||x.weight||x.note}).sort();
+  const pdates=photos.map(p=>p.date).filter(Boolean);
+  const all=[...new Set([...dates,...pdates])].sort();
+  const groups={};
+  for(const d of all){let k;if(settings.due){k=gwOf(d)}else{const x=parse(d);x.setDate(x.getDate()-((x.getDay()+6)%7));k=ymd(x)}(groups[k]=groups[k]||[]).push(d)}
+  const keys=Object.keys(groups).sort((a,b)=>settings.due?a-b:a.localeCompare(b));
+  const full=Object.keys(days).filter(k=>score(k)===1).length;
+  const ws=dates.filter(d=>days[d].weight).map(d=>parseFloat(days[d].weight)).filter(v=>!isNaN(v));
+  const md=d=>`${parse(d).getMonth()+1}/${parse(d).getDate()}`;
+  let h=`<div class="bk"><div class="cover"><h1>羊寶寶手帳</h1><p>${settings.lmp?`最後一次月經 ${esc(settings.lmp)}`:""}${settings.due?`・預產期 ${esc(settings.due)}`:""}</p><p>從 ${all[0]?esc(all[0]):"今天"} 開始記錄</p><div class="nums"><div><b>${dates.length}</b>記錄天數</div><div><b>${full}</b>全部完成</div><div><b>${photos.length}</b>肚肚照</div>${ws.length>1?`<div><b>${(ws.at(-1)-ws[0]).toFixed(1)}</b>增加公斤</div>`:""}</div></div>`;
+  if(!keys.length)h+=`<div class="empty">還沒有紀錄。開始打卡、拍肚肚照，這裡就會一週一週長出來。</div>`;
+  for(const k of chrono?keys:keys.slice().reverse()){
+    const ds=groups[k],dd=ds.filter(d=>days[d]);
+    const pct=dd.length?Math.round(dd.reduce((a,d)=>a+score(d),0)/dd.length*100):0;
+    const water=dd.length?(dd.reduce((a,d)=>a+(days[d].water|0),0)/dd.length).toFixed(1):0;
+    const cnt=l=>{const c={};l.forEach(n=>c[n]=(c[n]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+    const fs=dd.map(d=>feel(days[d])),moods=cnt(fs.flatMap(f=>f.moods)),bodies=cnt(fs.flatMap(f=>f.body));
+    const tags=(t,l)=>l.length?`<div class="row"><span class="tg">${t}</span>${l.map(([n,c])=>`<span class="tg">${EMO[n]||""} ${esc(n)}${c>1?` ${c} 天`:""}</span>`).join("")}</div>`:"";
+    const wts=dd.filter(d=>days[d].weight).map(d=>`${md(d)} ${esc(days[d].weight)}kg`);
+    const f=settings.due?FRUIT.filter(x=>x[0]<=+k).pop():null;
+    const oil=dd.filter(d=>days[d].checks?.oil).length;
+    const ph=photos.filter(p=>ds.includes(p.date));
+    h+=`<section class="wk"><h2>${settings.due?`第 ${k} 週`:`${md(k)} 這週`}</h2><p class="sub">${md(ds[0])}${ds.length>1?` – ${md(ds.at(-1))}`:""}${f?`・寶寶大約像${f[1]}`:""}</p>
+    <div class="row">${dd.length?`<span class="tg">保健品完成 ${pct}%</span><span class="tg">平均喝水 ${water} 杯</span>`:""}${oil?`<span class="tg">擦妊娠油 ${oil} 天</span>`:""}</div>
+    ${tags("心情",moods)}${tags("身體",bodies)}
+    ${wts.length?`<div class="row">${wts.map(w=>`<span class="tg">${w}</span>`).join("")}</div>`:""}
+    ${ph.length?`<div class="ph">${ph.map(p=>`<figure><img src="${src(p.fileId)}" alt=""><figcaption>${esc(md(p.date))} ${esc(p.cap)}</figcaption></figure>`).join("")}</div>`:""}
+    ${dd.filter(d=>days[d].note).map(d=>`<p class="note"><b>${md(d)}</b>${esc(days[d].note)}</p>`).join("")}</section>`;
+  }
+  h+=`<div class="end" style="text-align:center;padding:40px 10px;color:#c43d6b"><h2 style="font-size:28px">期待和你見面</h2><p style="color:#8d6a78">羊寶寶手帳・${esc(TODAY)} 整理</p></div>`;
+  return h+`</div>`;
+}
+const bst=document.createElement("style");bst.textContent=BOOKCSS;document.head.appendChild(bst);
+$("openbook").addEventListener("click",async()=>{$("book").innerHTML=bookHTML(id=>IMG[id]||"");show("book");scrollTo({top:0});if(photos.some(p=>!IMG[p.fileId])){await Promise.all(photos.map(p=>getImg(p.fileId)));if(tab==="book")$("book").innerHTML=bookHTML(id=>IMG[id]||"")}});
+$("bkback").addEventListener("click",()=>show("log"));
+const saveFile=(name,blob)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+const toDataURL=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+$("bkdl").addEventListener("click",async()=>{
+  $("bkdl").disabled=true;$("bkmsg").textContent="整理照片中…";
+  await Promise.all(photos.map(p=>getImg(p.fileId)));const map=IMG;
+  const html=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>羊寶寶手帳</title><link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC&display=swap" rel="stylesheet"><style>body{margin:0;padding:16px;background:#fff4f6}.bk{max-width:760px;margin:0 auto}${BOOKCSS}@page{size:A5;margin:10mm}@media print{body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bk{max-width:none;border-radius:0;padding:0}.bk .cover{min-height:165mm;display:flex;flex-direction:column;justify-content:center;border:0}.bk .cover h1{font-size:52px}.bk .wk{break-before:page;box-shadow:none;border:1.5px solid #f6c3d3}.bk .ph{grid-template-columns:repeat(2,1fr)}.bk figure{break-inside:avoid}.bk .end{break-before:page}}</style></head><body>${bookHTML(id=>map[id]||"",1)}</body></html>`;
+  lastBook=html;try{saveFile(`羊寶寶手帳-${TODAY}.html`,new Blob([html],{type:"text/html"}));$("bkmsg").textContent="下載好了！"}catch(e){$("bkmsg").textContent="沒有下載成功，再按一次試試。"}
+  $("bkdl").disabled=false;
+});
+$("bkjson").addEventListener("click",async()=>{
+  const data=JSON.stringify({exported:TODAY,settings,days,photos:photos.map(p=>({date:p.date,cap:p.cap,fileId:p.fileId}))},null,1);
+  try{saveFile(`羊寶寶備份-${TODAY}.json`,new Blob([data],{type:"application/json"}));$("bkmsg").textContent="備份下載好了，存到雲端硬碟或 LINE Keep 最安心。"}catch(e){$("bkmsg").textContent="沒有下載成功，再按一次試試。"}
+});
+
+let lastBook="";
+async function bookDoc(){await Promise.all(photos.map(p=>getImg(p.fileId)));return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>羊寶寶手帳</title><link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC&display=swap" rel="stylesheet"><style>body{margin:0;padding:16px;background:#fff4f6}.bk{max-width:760px;margin:0 auto}${BOOKCSS}${PRINTCSS}</style></head><body>${bookHTML(id=>IMG[id]||"",1)}</body></html>`}
+$("bkprint").addEventListener("click",async()=>{const w=window.open("","_blank");if(!w){$("bkmsg").textContent="手機瀏覽器擋住了新視窗，請改用「下載手帳」再列印。";return}w.document.write("<p style='font:16px sans-serif;padding:20px'>整理中…</p>");const html=await bookDoc();w.document.open();w.document.write(html);w.document.close();setTimeout(()=>w.print(),1200)});
+$("bkimp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const b=JSON.parse(await f.text());if(!b.days)throw 0;if(!online){$("bkmsg").textContent="請先連上雲端再匯入。";return}$("bkmsg").textContent="匯入中…";const j=await api("import",{days:b.days,settings:b.settings||null});$("bkmsg").textContent=`匯入完成，新增 ${j.added||0} 天的紀錄。`;await pull()}catch(err){$("bkmsg").textContent="這個檔案不是羊寶寶的備份檔。"}e.target.value=""});
+
+/* ---------- 雲端（Google 試算表） ---------- */
+function setSync(t){$("sync").textContent=t}
+function showGate(msg,mode){
+  $("gate").classList.add("on");
+  const needApi=!API;
+  $("gapi").style.display=needApi?"block":"none";$("gapi").required=needApi;
+  $("gt").textContent=mode==="setup"?"設定家庭密碼":"羊寶寶日記";
+  $("gd").textContent=needApi?"第一次使用：貼上 Apps Script 網址，再輸入家庭密碼":mode==="setup"?"第一次使用，請設定你和老公共用的密碼（至少 4 個字）":"請輸入家庭密碼";
+  $("gbtn").textContent=mode==="setup"?"設定並進入":"進入";
+  $("gmsg").textContent=msg||"";$("gmsg").className=msg?"err":"";
+  $("gate").dataset.mode=mode||"login";
+}
+$("gform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!API){const u=$("gapi").value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$("gmsg").textContent="網址要是 https://script.google.com/ 開頭";return}API=u}
+  PW=$("gpw").value;if(PW.length<4){$("gmsg").textContent="密碼至少 4 個字";return}
+  $("gbtn").disabled=true;$("gmsg").textContent="連線中…";$("gmsg").className="";
+  try{
+    let r=await fetch(API,{method:"POST",body:JSON.stringify({action:$("gate").dataset.mode==="setup"?"setup":"ping",pw:PW})}).then(x=>x.json());
+    if(!r.ok&&r.needSetup){showGate("",'setup');$("gbtn").disabled=false;return}
+    if(!r.ok){showGate(r.error==="pw"?"密碼不對，請再試一次":"連不上，請確認網址",$("gate").dataset.mode);$("gbtn").disabled=false;return}
+    try{if(!CONFIG_API)localStorage.setItem("yby-api",API);localStorage.setItem("yby-pw",PW)}catch(e){}
+    $("gate").classList.remove("on");$("gpw").value="";await pull(true);
+  }catch(err){$("gmsg").textContent="連不上，請確認網址或網路";$("gmsg").className="err"}
+  $("gbtn").disabled=false;
+});
+async function pull(first){
+  setSync("同步中…");
+  const j=await api("all");
+  if(!j.ok){if(j.needSetup)showGate("","setup");return}
+  const cloud=j.days||{};
+  if(first&&!online){
+    // 這台手機上還沒上傳的紀錄，補傳到雲端
+    const has=d=>Object.values(d.checks||{}).some(Boolean)||d.note||d.weight||d.water||d.mood||d.moods?.length||d.body?.length;
+    for(const k of Object.keys(days)){if(!cloud[k]&&has(days[k])){cloud[k]=days[k];api("day",{date:k,data:days[k]}).catch(()=>{})}}
+  }
+  online=true;
+  for(const k of Object.keys(cloud))if(!timers[k])days[k]={...blank(),...cloud[k]};
+  if(j.settings&&(j.settings.lmp||j.settings.due))settings={...j.settings};else if(settings.lmp||settings.due)saveSettings();
+  photos=(j.photos||[]).map(p=>({...p}));
+  saveLocal();renderWeek();renderNut();renderDay();renderPhotos();if(tab==="log")renderLog();
+  setSync("已同步 ✓ 老公用同一個網址和密碼就能一起看");
+}
+async function connect(){
+  if(!API||!PW){showGate("",API?"login":"login");setSync("先存在這台手機");return}
+  try{await pull(true)}catch(err){if(String(err.message)!=="pw")setSync("連不上雲端，先存在這台手機")}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&online)pull().catch(()=>{})});
+
+chips();renderFind();renderWeek();renderNut();renderDay();renderPhotos();show(tab);connect();
+}
+</script>
+</body>
+</html>
